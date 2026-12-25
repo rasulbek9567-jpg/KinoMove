@@ -1,1 +1,678 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kino Move Pro</title>
+  <style>
+    :root {
+      --bg: #111111;
+      --surface: #1d1d1d;
+      --surface-2: #222222;
+      --accent: #e50914;
+      --accent-hover: #b20710;
+      --text: #ffffff;
+      --muted: #9e9e9e;
+      --gold: #ffd54f;
+      --border: #2d2d2d;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 76px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #161616;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-row input {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .search-row input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-row button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 18px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .history-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .history-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      background: var(--surface-2);
+      color: #e0e0e0;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .movie-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      gap: 12px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: border-color 0.15s;
+    }
+
+    .card:hover {
+      border-color: #333;
+    }
+
+    .poster-box {
+      width: 74px;
+      height: 110px;
+      border-radius: 10px;
+      background: #2b2b2b;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #777;
+      font-size: 24px;
+    }
+
+    .poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: #bdbdbd;
+    }
+
+    .card-overview {
+      font-size: 12px;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.4;
+    }
+
+    .fav-btn {
+      background: transparent;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      align-self: flex-start;
+      padding: 4px;
+      color: var(--muted);
+    }
+
+    .fav-btn.active {
+      color: var(--accent);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      font-size: 15px;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: #161616;
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 20;
+    }
+
+    nav.bottom-nav button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    nav.bottom-nav button.active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    nav.bottom-nav button span.icon {
+      font-size: 20px;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 720px;
+      max-height: 85vh;
+      background: #191919;
+      border-radius: 20px 20px 0 0;
+      padding: 12px 18px 24px;
+      overflow-y: auto;
+    }
+
+    .drag-handle {
+      width: 44px;
+      height: 4px;
+      background: #444;
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .sheet-poster {
+      width: 108px;
+      height: 162px;
+      border-radius: 12px;
+      background: #2b2b2b;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .sheet-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sheet-meta h2 {
+      font-size: 19px;
+      margin-bottom: 6px;
+    }
+
+    .sheet-meta p {
+      font-size: 13px;
+      color: #d0d0d0;
+      margin-bottom: 5px;
+    }
+
+    .sheet-meta p.rating {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    .sheet-overview-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .sheet-overview {
+      font-size: 14px;
+      color: #d5d5d5;
+      line-height: 1.5;
+    }
+
+    .trailer-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 13px;
+      border-radius: 12px;
+      margin-top: 16px;
+    }
+
+    .trailer-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .loader {
+      text-align: center;
+      padding: 36px 0;
+      color: #bdbdbd;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎬 KINO MOVE</h1>
+  </header>
+
+  <main class="container">
+    <div class="search-row">
+      <input id="searchInput" type="text" placeholder="Kino nomini yozing..." />
+      <button id="searchBtn" aria-label="Qidirish">→</button>
+    </div>
+    <div id="historyRow" class="history-row"></div>
+    <div id="statusText" class="status">Yuklanmoqda...</div>
+    <div id="movieList" class="movie-list"></div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button id="tabCatalog" class="active">
+      <span class="icon">🎞</span>
+      <span>Katalog</span>
+    </button>
+    <button id="tabFavorites">
+      <span class="icon">❤️</span>
+      <span>Sevimlilar</span>
+    </button>
+  </nav>
+
+  <div id="backdrop" class="backdrop">
+    <div class="sheet" id="sheet">
+      <div class="drag-handle"></div>
+      <div id="sheetContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const TMDB_API_KEY = "aca3d521c93eacda6d56d74548152d31";
+    const BASE_URL = "https://api.themoviedb.org/3";
+    const IMG_BASE = "https://image.tmdb.org/t/p/w500";
+    const STORAGE_KEY = "kino_move_data_v1";
+
+    let currentTab = 0;
+    let lastMovies = [];
+    let lastQuery = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { favorites: {}, history: [] };
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    let localData = loadData();
+
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const historyRow = document.getElementById("historyRow");
+    const statusText = document.getElementById("statusText");
+    const movieList = document.getElementById("movieList");
+    const tabCatalog = document.getElementById("tabCatalog");
+    const tabFavorites = document.getElementById("tabFavorites");
+    const backdrop = document.getElementById("backdrop");
+    const sheetContent = document.getElementById("sheetContent");
+
+    function addHistory(query) {
+      const q = query.trim();
+      if (!q) return;
+      localData.history = localData.history.filter(
+        (x) => x.toLowerCase() !== q.toLowerCase()
+      );
+      localData.history.unshift(q);
+      localData.history = localData.history.slice(0, 8);
+      saveData(localData);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      historyRow.innerHTML = "";
+      localData.history.forEach((q) => {
+        const btn = document.createElement("button");
+        btn.className = "chip";
+        btn.textContent = q;
+        btn.onclick = () => {
+          searchInput.value = q;
+          switchTab(0, false);
+          triggerSearch();
+        };
+        historyRow.appendChild(btn);
+      });
+    }
+
+    function isFavorite(id) {
+      return Boolean(localData.favorites[String(id)]);
+    }
+
+    function toggleFavorite(movie) {
+      const key = String(movie.id);
+      if (localData.favorites[key]) {
+        delete localData.favorites[key];
+      } else {
+        localData.favorites[key] = {
+          id: movie.id,
+          title: movie.title || "Noma'lum",
+          release_date: movie.release_date || "",
+          vote_average: movie.vote_average || 0,
+          poster_path: movie.poster_path || null,
+          overview: movie.overview || "",
+        };
+      }
+      saveData(localData);
+      if (currentTab === 1) {
+        renderFavorites();
+      } else {
+        renderMovies(lastMovies, lastQuery);
+      }
+    }
+
+    function createCard(movie) {
+      const year = (movie.release_date || "").slice(0, 4) || "—";
+      const rating = (Number(movie.vote_average) || 0).toFixed(1);
+      const fav = isFavorite(movie.id);
+
+      const card = document.createElement("div");
+      card.className = "card";
+      card.onclick = () => openDetails(movie.id);
+
+      const posterBox = document.createElement("div");
+      posterBox.className = "poster-box";
+      if (movie.poster_path) {
+        const img = document.createElement("img");
+        img.src = IMG_BASE + movie.poster_path;
+        img.alt = movie.title || "";
+        img.loading = "lazy";
+        posterBox.appendChild(img);
+      } else {
+        posterBox.textContent = "🎬";
+      }
+
+      const info = document.createElement("div");
+      info.className = "card-info";
+
+      const title = document.createElement("div");
+      title.className = "card-title";
+      title.textContent = movie.title || "Noma'lum";
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+      meta.textContent = `📅 ${year}  •  ⭐ ${rating}/10`;
+
+      const overview = document.createElement("div");
+      overview.className = "card-overview";
+      overview.textContent = movie.overview || "Tavsif mavjud emas.";
+
+      info.append(title, meta, overview);
+
+      const favBtn = document.createElement("button");
+      favBtn.className = "fav-btn" + (fav ? " active" : "");
+      favBtn.textContent = fav ? "❤" : "♡";
+      favBtn.title = fav ? "Sevimlilardan olish" : "Sevimlilarga qo'shish";
+      favBtn.onclick = (e) => {
+        e.stopPropagation();
+        toggleFavorite(movie);
+      };
+
+      card.append(posterBox, info, favBtn);
+      return card;
+    }
+
+    function renderMovies(movies, query) {
+      lastMovies = movies;
+      lastQuery = query;
+      movieList.innerHTML = "";
+      statusText.textContent = query
+        ? `'${query}' bo'yicha ${movies.length} ta natija`
+        : "🔥 Mashhur filmlar";
+
+      if (!movies.length) {
+        movieList.innerHTML = '<div class="empty">Hech narsa topilmadi</div>';
+        return;
+      }
+      movies.forEach((m) => movieList.appendChild(createCard(m)));
+    }
+
+    function renderFavorites() {
+      const favs = Object.values(localData.favorites);
+      movieList.innerHTML = "";
+      statusText.textContent = `❤️ Sevimlilar (${favs.length} ta)`;
+      if (!favs.length) {
+        movieList.innerHTML =
+          '<div class="empty">Hali sevimli film qo'shilmagan</div>';
+        return;
+      }
+      favs.forEach((m) => movieList.appendChild(createCard(m)));
+    }
+
+    async function fetchMovies(endpoint, query = null) {
+      statusText.textContent = "Yuklanmoqda...";
+      try {
+        const params = new URLSearchParams({
+          api_key: TMDB_API_KEY,
+          language: "ru-RU",
+          page: "1",
+        });
+        if (query) params.set("query", query);
+        const res = await fetch(`${BASE_URL}${endpoint}?${params}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const movies = data.results || [];
+        if (query) addHistory(query);
+        renderMovies(movies, query);
+      } catch (err) {
+        statusText.textContent = `Xatolik: ${err.message}`;
+      }
+    }
+
+    async function openDetails(movieId) {
+      backdrop.classList.add("open");
+      sheetContent.innerHTML = '<div class="loader">Yuklanmoqda...</div>';
+      try {
+        const res = await fetch(
+          `${BASE_URL}/movie/${movieId}?api_key=${TMDB_API_KEY}&language=ru-RU&append_to_response=videos`
+        );
+        const movie = await res.json();
+
+        let overview = movie.overview || "";
+        if (!overview) {
+          const enRes = await fetch(
+            `${BASE_URL}/movie/${movieId}?api_key=${TMDB_API_KEY}&language=en-US`
+          );
+          const enMovie = await enRes.json();
+          overview = enMovie.overview || "Tavsif mavjud emas.";
+        }
+
+        const videos = (movie.videos && movie.videos.results) || [];
+        const trailer = videos.find(
+          (v) => v.site === "YouTube" && v.type === "Trailer"
+        );
+        const genres =
+          (movie.genres || []).map((g) => g.name).join(", ") || "—";
+        const rating = (Number(movie.vote_average) || 0).toFixed(1);
+
+        const posterHtml = movie.poster_path
+          ? `<img src="${IMG_BASE}${movie.poster_path}" alt="${movie.title || ""}" />`
+          : "🎬";
+
+        const trailerHtml = trailer
+          ? `<a class="trailer-btn" href="https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}" target="_blank" rel="noopener noreferrer">▶ Treylerni YouTube'da ko'rish</a>`
+          : "";
+
+        sheetContent.innerHTML = `
+          <div class="sheet-header">
+            <div class="sheet-poster">${posterHtml}</div>
+            <div class="sheet-meta">
+              <h2>${movie.title || "Noma'lum"}</h2>
+              <p class="rating">⭐ ${rating}/10 (${movie.vote_count || 0} ovoz)</p>
+              <p>📅 ${movie.release_date || "—"}</p>
+              <p>⏱ ${movie.runtime || 0} daqiqa</p>
+              <p>🎭 ${genres}</p>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="sheet-overview-title">Film haqida</div>
+          <div class="sheet-overview">${overview}</div>
+          ${trailerHtml}
+        `;
+      } catch (err) {
+        sheetContent.innerHTML = `<div class="empty">Yuklashda xato: ${err.message}</div>`;
+      }
+    }
+
+    backdrop.onclick = (e) => {
+      if (e.target === backdrop) backdrop.classList.remove("open");
+    };
+
+    function triggerSearch() {
+      const q = searchInput.value.trim();
+      if (!q) {
+        fetchMovies("/movie/popular");
+      } else {
+        fetchMovies("/search/movie", q);
+      }
+    }
+
+    function switchTab(index, load = true) {
+      currentTab = index;
+      tabCatalog.classList.toggle("active", index === 0);
+      tabFavorites.classList.toggle("active", index === 1);
+      if (!load) return;
+      if (index === 0) triggerSearch();
+      else renderFavorites();
+    }
+
+    searchBtn.onclick = () => {
+      switchTab(0, false);
+      triggerSearch();
+    };
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        switchTab(0, false);
+        triggerSearch();
+      }
+    });
+    tabCatalog.onclick = () => switchTab(0);
+    tabFavorites.onclick = () => switchTab(1);
+
+    renderHistory();
+    fetchMovies("/movie/popular");
+  </script>
+</body>
+</html>
